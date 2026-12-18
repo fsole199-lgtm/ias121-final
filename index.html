@@ -1138,25 +1138,25 @@ const ck=LS.get('ck',{});$$('input[data-ck]').forEach(c=>{c.checked=!!ck[c.datas
 const links=$$('#sideNav a');const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-40% 0px -55% 0px'});$$('section.sec').forEach(s=>io.observe(s));
 // section MCQs
 const ANS=LS.get('ans',{});const saveAns=(id,i)=>{ANS[id]=i==null?-1:i;LS.set('ans',ANS);ansCount();wrongCount()};
-function wrongCount(){let n=0;$$('.qc[data-ans]').forEach(q=>{if(q.id in ANS&&ANS[q.id]>=0&&ANS[q.id]!==+q.dataset.ans)n++});DATA.bank.forEach(q=>{if(q.id in ANS&&ANS[q.id]>=0&&ANS[q.id]!==q.a)n++});const w=document.getElementById('wrongN');if(w)w.textContent=n?`(${n})`:''}
+function wrongCount(){let n=0;$$('.qc[data-ans]').forEach(q=>{if(q.id in ANS&&ANS[q.id]>=0&&ANS[q.id]!==+q.dataset.ans)n++});DATA.bank.forEach(q=>{if(['','bk:','mk:'].some(p=>{const k=p+q.id;return k in ANS&&ANS[k]>=0&&ANS[k]!==q.a}))n++});const w=document.getElementById('wrongN');if(w)w.textContent=n?`(${n})`:''}
 function ansCount(){const n=Object.keys(ANS).length;$$('.ans-count').forEach(e=>e.textContent=n?`إجاباتك المحفوظة على هذا الجهاز: ${n}`:'إجاباتك تنحفظ تلقائيًا على هذا الجهاز')}
 $$('.qc[data-ans]').forEach(q=>{const a=+q.dataset.ans;const pick=(i,save)=>{if(q.dataset.done)return;q.dataset.done=1;q.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.i===a)x.classList.add('correct')});if(i!==a)q.querySelector(`.opt[data-i="${i}"]`).classList.add('wrong');const ex=q.querySelector('.q-explain');verdict(ex,i,a);ex.hidden=false;if(save){saveAns(q.id,i);i!==a&&ex.scrollIntoView({block:'nearest',behavior:'smooth'})}};q.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i,true));if(q.id in ANS&&ANS[q.id]>=0)pick(ANS[q.id],false)});
 // bank rendering
 const B=DATA.bank,T=DATA.topics;
-function card(q,mode){const d=document.createElement('div');d.className='bq';
+function card(q,mode,ns){ns=ns||'';const key=ns+q.id;const d=document.createElement('div');d.className='bq';
  const tag=`<span class="tag${q.t==='L'?' l':''}">${T[q.t]}</span>`;
  let body=q.img?`<img loading="lazy" src="${q.img}" alt="سؤال ${q.n} من فاينل ${q.term}">`+(q.tail?`<div class="bq-tail">تتمة السطر المقطوع في الملف: <b>${q.tail}</b></div>`:'')+(q.note?`<div class="bq-tail">ملاحظة على الخيارات: <b>${q.note}</b></div>`:''):`<div class="bq-text">${q.q}</div>`;
  const opts=q.o?q.o:(q.nopt===2?['صح / العبارة صحيحة','خطأ / العبارة خاطئة']:['أ','ب','ج']);
  const ob=opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}"><span class="k">${L[i]}</span> ${q.o||q.nopt===2?o:''}</button>`).join('');
  d.innerHTML=`<div class="bq-h"><span>فاينل ${q.term} · س${q.n}</span>${tag}${q.e.includes('⚠')?'<span class="tag l">⚠ راجع الملاحظة</span>':''}</div>${body}<div class="bq-opts">${ob}</div>`+(mode==='bank'?'<button type="button" class="reveal">أظهر الإجابة</button>':'')+`<div class="q-explain" hidden><b class="ok">الإجابة: ${L[q.a]}${q.o?' ('+q.o[q.a]+')':''}</b><br>${q.e}</div>`;
  const ex=d.querySelector('.q-explain');
- const show=(i,restore)=>{if(d.dataset.done)return;if(!restore)saveAns(q.id,i);d.dataset.done=1;d.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.i===q.a)x.classList.add('correct')});if(i!=null&&i!==q.a){const w=d.querySelector(`.opt[data-i="${i}"]`);w&&w.classList.add('wrong')}verdict(ex,i,q.a);ex.hidden=false;const rv=d.querySelector('.reveal');rv&&rv.remove();if(!restore&&i!=null&&i!==q.a)ex.scrollIntoView({block:'nearest',behavior:'smooth'});if(mode&&mode.cb)mode.cb(i===q.a,q)};
+ const show=(i,restore)=>{if(d.dataset.done)return;if(!restore){if(mode==='retry')retryKeys(q.id).forEach(k=>saveAns(k,i));else saveAns(key,i)}d.dataset.done=1;d.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.i===q.a)x.classList.add('correct')});if(i!=null&&i!==q.a){const w=d.querySelector(`.opt[data-i="${i}"]`);w&&w.classList.add('wrong')}verdict(ex,i,q.a);ex.hidden=false;const rv=d.querySelector('.reveal');rv&&rv.remove();if(!restore&&i!=null&&i!==q.a)ex.scrollIntoView({block:'nearest',behavior:'smooth'});if(mode&&mode.cb)mode.cb(i===q.a,q)};
  d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>show(+b.dataset.i));
  const r=d.querySelector('.reveal');if(r)r.onclick=()=>show(null);
- if(mode==='bank'&&q.id in ANS)show(ANS[q.id]<0?null:ANS[q.id],true);
+ if(mode==='bank'&&key in ANS)show(ANS[key]<0?null:ANS[key],true);
  return d}
 $$('.oldlist').forEach(box=>{const det=box.closest('details');det.addEventListener('toggle',()=>{if(det.open&&!box.dataset.f){box.dataset.f=1;B.filter(q=>q.t===box.dataset.topic).forEach(q=>box.appendChild(card(q,'bank')))}})});
-function bank(){const t=$('#bkTopic').value,tm=$('#bkTerm').value,box=$('#bkList');box.innerHTML='';const qs=B.filter(q=>(t==='all'||q.t===t)&&(tm==='all'||q.term===tm));const h=document.createElement('p');h.className='muted';h.textContent=qs.length+' سؤال';box.appendChild(h);qs.forEach(q=>box.appendChild(card(q,'bank')))}
+function bank(){const t=$('#bkTopic').value,tm=$('#bkTerm').value,box=$('#bkList');box.innerHTML='';const qs=B.filter(q=>(t==='all'||q.t===t)&&(tm==='all'||q.term===tm));const h=document.createElement('p');h.className='muted';h.textContent=qs.length+' سؤال';box.appendChild(h);qs.forEach(q=>box.appendChild(card(q,'bank','bk:')))}
 $('#bkTopic').onchange=bank;$('#bkTerm').onchange=bank;bank();
 // frequency chart
 (function(){const c={};B.forEach(q=>c[q.t]=(c[q.t]||0)+1);const mx=Math.max(...Object.values(c));$('#freqChart').innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="fbar"><span>${T[k]}</span><i style="width:${100*v/mx}%;${k==='L'?'background:var(--amber)':''}"></i><span>${v}</span></div>`).join('')})();
@@ -1165,7 +1165,7 @@ $$('.ans-reset').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1'
 $('#mkStart').onclick=()=>{const t=$('#mkTopic').value,n=+$('#mkN').value;let pool=B.filter(q=>t==='all'?q.t!=='L':q.t===t);pool=pool.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,n);
  const box=$('#mkBox');box.innerHTML='';const pr=document.createElement('div');pr.className='mk-prog';box.appendChild(pr);let done=0,ok=0;const miss={};
  const upd=()=>{pr.textContent=`أجبت ${done} من ${pool.length} · الصحيح ${ok}`;if(done===pool.length){const r=document.createElement('div');r.className='mk-res';const pct=Math.round(100*ok/pool.length);const weak=Object.entries(miss).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${T[k]} (${v})`).join('، ');r.innerHTML=`نتيجتك: ${ok} / ${pool.length} (${pct}%)<br><span style="font-size:15px;font-weight:700">${weak?'راجع: '+weak:'ممتاز! ما أخطأت في شي'}</span>`;box.appendChild(r);const h=LS.get('mk',[]);h.push({d:Date.now(),t,ok,n:pool.length});LS.set('mk',h);r.scrollIntoView({behavior:'smooth',block:'center'})}};
- pool.forEach((q,i)=>{const c=card(q,{cb:(good,qq)=>{done++;if(good)ok++;else miss[qq.t]=(miss[qq.t]||0)+1;upd()}});c.querySelector('.bq-h').insertAdjacentHTML('afterbegin',`<b>${i+1}.</b>`);box.appendChild(c)});upd()};
+ pool.forEach((q,i)=>{const c=card(q,{cb:(good,qq)=>{done++;if(good)ok++;else miss[qq.t]=(miss[qq.t]||0)+1;upd()}},'mk:');c.querySelector('.bq-h').insertAdjacentHTML('afterbegin',`<b>${i+1}.</b>`);box.appendChild(c)});upd()};
 // flashcards
 const G=DATA.gl;let fi=0;function fc(){$('#fcFront').textContent=G[fi][0];$('#fcBack').textContent=G[fi][1];$('#fcFront').hidden=false;$('#fcBack').hidden=true;$('#fcCount').textContent=(fi+1)+' / '+G.length}
 const flip=()=>{$('#fcFront').hidden=!$('#fcFront').hidden;$('#fcBack').hidden=!$('#fcBack').hidden};
@@ -1279,12 +1279,14 @@ function dp(){const d=DW[+sel.value],df=+$('#dpDef').value;let o,w=d[2];
  $('#dpOut').textContent=o;$('#dpWhy').textContent='السبب: '+w}
 sel.onchange=dp;$('#dpDef').onchange=dp;dp();
 
+const NS=['','bk:','mk:'];function bankWrong(q){return NS.some(n=>{const k=n+q.id;return k in ANS&&ANS[k]>=0&&ANS[k]!==q.a})}
+function retryKeys(id){const q=B.find(x=>x.id===id);const ks=NS.map(n=>n+id).filter(k=>k in ANS&&ANS[k]>=0&&q&&ANS[k]!==q.a);return ks.length?ks:[id]}
 // wrong answers
 function wrongList(){const box=$('#wrongList');if(!box)return;box.innerHTML='';let n=0;const groups={};
  $$('.qc[data-ans]').forEach(q=>{if(q.id in ANS&&ANS[q.id]>=0&&ANS[q.id]!==+q.dataset.ans){const sec=q.closest('section.sec');const k=sec?sec.querySelector('h2').textContent:'';(groups[k]=groups[k]||[]).push({qc:q})}});
- B.forEach(q=>{if(q.id in ANS&&ANS[q.id]>=0&&ANS[q.id]!==q.a){const k=T[q.t];(groups[k]=groups[k]||[]).push({bq:q})}});
+ B.forEach(q=>{if(bankWrong(q)){const k=T[q.t];(groups[k]=groups[k]||[]).push({bq:q})}});
  Object.keys(groups).forEach(k=>{const h=document.createElement('h3');h.className='wrong-h';h.textContent=`${k} (${groups[k].length})`;box.appendChild(h);
-  groups[k].forEach(it=>{n++;let el;const id=it.bq?it.bq.id:it.qc.id;const before=ANS[id];
+  groups[k].forEach(it=>{n++;let el;const id=it.bq?it.bq.id:it.qc.id;const before=it.bq?ANS[retryKeys(id)[0]]:ANS[id];
    if(it.bq){el=card(it.bq,'retry')}else{el=it.qc.cloneNode(true);el.id='w-'+id;delete el.dataset.done;el.querySelectorAll('.opt').forEach(o=>o.classList.toggle('correct',false));el.querySelectorAll('.opt').forEach(o=>o.classList.toggle('wrong',false));const ex=el.querySelector('.q-explain');ex.hidden=true;const v=ex.querySelector('.verdict');if(v)ex.removeChild(v);const a=+it.qc.dataset.ans;el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;const i=+b.dataset.i;el.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.i===a)x.classList.add('correct')});if(i!==a)b.classList.add('wrong');verdict(ex,i,a);ex.hidden=false;saveAns(id,i)})}
    const was=document.createElement('div');was.className='was';was.textContent=`جاوبت قبل: ${L[before]} وكانت خطأ. جرّب مرة ثانية`;el.prepend(was);box.appendChild(el)})});
  $('#wrongInfo').textContent=n?`عندك ${n} سؤال غلطت فيه`:'ما عندك أي سؤال غلط محفوظ. جاوب على الأسئلة وأي غلط يتجمع هنا.';const wn=$('#wrongN');if(wn)wn.textContent=n?`(${n})`:''}
