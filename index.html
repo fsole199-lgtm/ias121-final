@@ -699,6 +699,7 @@ html[data-reading=large] .qc-q,html[data-reading=large] .bq-text{font-size:18px}
 .verdict{margin:-2px -4px 8px;padding:8px 10px;border-radius:8px;font-weight:600;line-height:1.8}.v-ok{background:color-mix(in srgb,var(--emerald) 14%,transparent);color:var(--emerald)}.v-bad{background:color-mix(in srgb,#e5484d 14%,transparent);color:#c62f35}html[data-studio-theme=dark] .v-bad{color:#ff8a8e}
 .q-explain:not([hidden]){display:block;animation:fade .3s}
 .ans-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0;color:var(--muted);font-size:14px}.ans-reset{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel-alt);color:var(--txt);cursor:pointer;min-height:40px}
+.nav a.completed{color:var(--emerald)}
 </style></head><body>
 <div id="readbar"></div><div class="shell"><aside class="side"><div class="brand"><div class="brand-mark">IAS</div><div><div class="brand-t">IAS 121 · المهارات اللغوية</div><div class="brand-s">مراجعة الفاينل الشاملة</div></div></div>
 <nav class="nav" id="sideNav"><div class="nav-g">أبواب المادة (الفاينل شامل عدا المقدمة اللغوية)</div><a href="#s1"><span class="n">1</span> مدخل الإعراب</a><a href="#s2"><span class="n">2</span> الإعراب المقدر</a><a href="#s3"><span class="n">3</span> المثنى والجمع</a><a href="#s4"><span class="n">4</span> الأسماء الخمسة</a><a href="#s5"><span class="n">5</span> الأفعال</a><a href="#s6"><span class="n">6</span> النواسخ</a><a href="#s7"><span class="n">7</span> الممنوع من الصرف</a><a href="#s8"><span class="n">8</span> العدد</a><a href="#s9"><span class="n">9</span> قواعد متفرقة</a><a href="#s10"><span class="n">10</span> الإملاء والهمزة</a><a href="#s11"><span class="n">11</span> الأخطاء الشائعة</a>
@@ -1126,7 +1127,7 @@ function setRead(v){root.dataset.reading=v;$('#readingBtn').textContent=v==='lar
 setRead(LS.get('read','normal'));$('#readingBtn').onclick=()=>setRead(root.dataset.reading==='large'?'normal':'large');
 // progress
 const secs=$$('section.sec[data-sec]');
-function prog(){const d=LS.get('done',{});let n=0;secs.forEach(s=>{const on=!!d[s.id];s.classList.toggle('is-done',on);const b=s.querySelector('.done-btn');if(b){b.classList.toggle('on',on);b.textContent=on?'✓ تم (اضغط للإلغاء)':'✓ أنهيت هذا الباب'}if(on)n++});$('#spNum').textContent=n+' / '+secs.length;$('#spFill').style.width=(100*n/secs.length)+'%'}
+function prog(){const d=LS.get('done',{});let n=0;secs.forEach(s=>{const on=!!d[s.id];s.classList.toggle('is-done',on);const na=document.querySelector(`#sideNav a[href="#${s.id}"]`);if(na){na.classList.toggle('completed',on);const nn=na.querySelector('.n');if(nn){nn.dataset.n=nn.dataset.n||nn.textContent;nn.textContent=on?'✓':nn.dataset.n}}const b=s.querySelector('.done-btn');if(b){b.classList.toggle('on',on);b.textContent=on?'✓ تم (اضغط للإلغاء)':'✓ أنهيت هذا الباب'}if(on)n++});$('#spNum').textContent=n+' / '+secs.length;$('#spFill').style.width=(100*n/secs.length)+'%'}
 $$('.done-btn').forEach(b=>b.onclick=()=>{const d=LS.get('done',{});d[b.dataset.done]=!d[b.dataset.done];LS.set('done',d);prog()});prog();
 const ck=LS.get('ck',{});$$('input[data-ck]').forEach(c=>{c.checked=!!ck[c.dataset.ck];c.onchange=()=>{const k=LS.get('ck',{});k[c.dataset.ck]=c.checked;LS.set('ck',k)}});
 // nav highlight
