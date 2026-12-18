@@ -1288,7 +1288,7 @@ function wrongList(){const box=$('#wrongList');if(!box)return;box.innerHTML='';l
  Object.keys(groups).forEach(k=>{const h=document.createElement('h3');h.className='wrong-h';h.textContent=`${k} (${groups[k].length})`;box.appendChild(h);
   groups[k].forEach(it=>{n++;let el;const id=it.bq?it.bq.id:it.qc.id;const before=it.bq?ANS[retryKeys(id)[0]]:ANS[id];
    if(it.bq){el=card(it.bq,'retry')}else{el=it.qc.cloneNode(true);el.id='w-'+id;delete el.dataset.done;el.querySelectorAll('.opt').forEach(o=>o.classList.toggle('correct',false));el.querySelectorAll('.opt').forEach(o=>o.classList.toggle('wrong',false));const ex=el.querySelector('.q-explain');ex.hidden=true;const v=ex.querySelector('.verdict');if(v)ex.removeChild(v);const a=+it.qc.dataset.ans;el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;const i=+b.dataset.i;el.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.i===a)x.classList.add('correct')});if(i!==a)b.classList.add('wrong');verdict(ex,i,a);ex.hidden=false;saveAns(id,i)})}
-   const was=document.createElement('div');was.className='was';was.textContent=`جاوبت قبل: ${L[before]} وكانت خطأ. جرّب مرة ثانية`;el.prepend(was);box.appendChild(el)})});
+   box.appendChild(el)})});
  $('#wrongInfo').textContent=n?`عندك ${n} سؤال غلطت فيه`:'ما عندك أي سؤال غلط محفوظ. جاوب على الأسئلة وأي غلط يتجمع هنا.';const wn=$('#wrongN');if(wn)wn.textContent=n?`(${n})`:''}
 $('#wrongRefresh').onclick=wrongList;window.addEventListener('hashchange',()=>{if(location.hash==='#wrong')wrongList()});$$('a[href="#wrong"]').forEach(a=>a.addEventListener('click',wrongList));wrongList();
 })();
