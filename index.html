@@ -703,6 +703,14 @@ html[data-reading=large] .qc-q,html[data-reading=large] .bq-text{font-size:18px}
 .wrong-h{margin:22px 0 8px;font-size:18px}.was{font-size:13.5px;color:#c62f35;margin-bottom:8px;font-weight:600}html[data-studio-theme=dark] .was{color:#ff8a8e}.wrong-n{color:#c62f35;font-weight:700}#wrongList .qc,#wrongList .bq{margin-bottom:12px}
 .online{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);background:var(--panel-alt);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin-bottom:10px}.online b{color:var(--emerald);font-size:15px}.pulse{width:8px;height:8px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 0 var(--emerald);animation:pl 2s infinite}@keyframes pl{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--emerald) 60%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
 .online[hidden]{display:none}
+.dua-wrap{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:rgba(10,14,30,.55);backdrop-filter:blur(3px);transition:opacity .3s}.dua-wrap.out{opacity:0}
+.dua-box{background:var(--panel,#fff);color:var(--txt);border:1px solid var(--line);border-radius:20px;padding:26px 24px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dua-ic{font-size:40px;line-height:1}.dua-box h3{margin:10px 0 6px;font-size:22px}.dua-box p{margin:0 0 18px;color:var(--muted);font-size:16px;line-height:1.7}
+.dua-btn{font:inherit;font-size:17px;font-weight:700;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:14px;border:2px solid var(--emerald);background:transparent;color:var(--emerald);cursor:pointer}
+.dua-btn:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+.dua-ck{width:24px;height:24px;border-radius:7px;border:2px solid var(--emerald);display:grid;place-items:center;transition:background .2s}
+.dua-btn.on{background:var(--emerald);color:#fff}.dua-btn.on .dua-ck{background:#fff;border-color:#fff}.dua-btn.on .dua-ck::after{content:'✓';color:var(--emerald);font-weight:900;font-size:16px}
+@media (prefers-reduced-motion:reduce){.dua-wrap{transition:none}}
 </style></head><body>
 <div id="readbar"></div><div class="shell"><aside class="side"><div class="brand"><div class="brand-mark">IAS</div><div><div class="brand-t">IAS 121 · المهارات اللغوية</div><div class="brand-s">مراجعة الفاينل الشاملة</div></div></div>
 <nav class="nav" id="sideNav"><div class="nav-g">أبواب المادة (الفاينل شامل عدا المقدمة اللغوية)</div><a href="#s1"><span class="n">1</span> مدخل الإعراب</a><a href="#s2"><span class="n">2</span> الإعراب المقدر</a><a href="#s3"><span class="n">3</span> المثنى والجمع</a><a href="#s4"><span class="n">4</span> الأسماء الخمسة</a><a href="#s5"><span class="n">5</span> الأفعال</a><a href="#s6"><span class="n">6</span> النواسخ</a><a href="#s7"><span class="n">7</span> الممنوع من الصرف</a><a href="#s8"><span class="n">8</span> العدد</a><a href="#s9"><span class="n">9</span> قواعد متفرقة</a><a href="#s10"><span class="n">10</span> الإملاء والهمزة</a><a href="#s11"><span class="n">11</span> الأخطاء الشائعة</a>
@@ -1327,5 +1335,16 @@ safe-buffer/index.js:
  }
  start(0);
  addEventListener('pagehide',()=>{try{cli&&cli.end(true)}catch(e){}});
+}catch(e){}})();
+</script><script>
+// welcome dua prompt (once per browser session)
+(function(){try{
+ let seen=false;try{seen=sessionStorage.getItem('ias121-dua')==='1'}catch(e){}
+ if(seen)return;
+ const w=document.createElement('div');w.className='dua-wrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','duaT');
+ w.innerHTML='<div class="dua-box"><div class="dua-ic">🤲</div><h3 id="duaT">هل دعيت لصاحب الموقع؟</h3><p>لا تنسى تدعي لصاحب الموقع بالتوفيق وأنت تذاكر</p><button type="button" class="dua-btn" id="duaBtn"><span class="dua-ck" aria-hidden="true"></span><span>إيه، بدعي له</span></button></div>';
+ document.body.appendChild(w);
+ const btn=w.querySelector('#duaBtn');setTimeout(()=>{try{btn.focus()}catch(e){}},50);
+ btn.onclick=()=>{btn.classList.add('on');btn.querySelector('span:last-child').textContent='جزاك الله خير، كمّل مذاكرتك';try{sessionStorage.setItem('ias121-dua','1')}catch(e){}setTimeout(()=>{w.classList.add('out');setTimeout(()=>w.remove(),300)},900)};
 }catch(e){}})();
 </script></body></html>
